@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}SleepWise | Understand Your Sleep Health{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="hero-badge">
+                    <i class="bi bi-moon-fill" aria-hidden="true"></i>
+                    Understand Your Sleep Health
+                </span>
+                <h1 class="hero-title">
+                    <span class="text-primary-blue">Better Sleep</span> Starts With
+                    Understanding Your Lifestyle
+                </h1>
+                <p class="hero-text">
+                    Your everyday habits can influence your sleep health. Explore how
+                    sleep duration, age, physical activity, and lifestyle characteristics
+                    relate to sleep disorders, and take a simple self-check to learn more.
+                </p>
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                    <a href="{{ url_for('self_check') }}" class="btn btn-primary btn-lg btn-cta">
+                        Start Your Sleep Self-Check
+                        <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+                    </a>
+                    <p class="hero-note mb-0">
+                        <i class="bi bi-check-circle-fill text-primary-blue me-1" aria-hidden="true"></i>
+                        No medical equipment required. Just a few everyday questions.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="hero-image-wrap">
+                        <img src="https://images.unsplash.com/photo-1520206183501-b80df61043c2?w=1000&q=80&auto=format&fit=crop"
+                             alt="A young woman sleeping peacefully on a soft blue pillow"
+                             class="hero-image"
+                             onerror="this.parentElement.classList.add('image-fallback'); this.remove();">
+                        <i class="bi bi-moon-stars fallback-icon" aria-hidden="true"></i>
+                    </div>
+
+                    <div class="float-card float-card-top">
+                        <span class="float-icon"><i class="bi bi-moon-stars-fill" aria-hidden="true"></i></span>
+                        <div>
+                            <p class="float-title">Healthy Sleep Habits</p>
+                            <p class="float-text">Small changes matter</p>
+                        </div>
+                    </div>
+
+                    <div class="float-card float-card-bottom">
+                        <span class="float-icon"><i class="bi bi-clipboard2-pulse-fill" aria-hidden="true"></i></span>
+                        <div>
+                            <p class="float-title">Understand Your Sleep Patterns</p>
+                            <p class="float-text">Quick lifestyle assessment</p>
+                        </div>
+                    </div>
+
+                    <a href="https://unsplash.com" class="photo-credit" target="_blank" rel="noopener">Photo: Unsplash</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="metrics-section">
+    <div class="container">
+        <div class="metrics-card">
+            <div class="row text-center text-md-start g-4">
+                <div class="col-md-4 metric">
+                    <p class="metric-value">{{ metadata.positive_rate_percent }}%</p>
+                    <p class="metric-caption">Participants reporting a prior sleep disorder diagnosis in our NHANES study sample</p>
+                </div>
+                <div class="col-md-4 metric">
+                    <p class="metric-value">{{ metadata.dataset_rows // 1000 }}K+</p>
+                    <p class="metric-caption">Survey records analyzed (CDC NHANES, 2005-2014)</p>
+                </div>
+                <div class="col-md-4 metric">
+                    {% if metadata.test_metrics and metadata.test_metrics.pr_auc %}
+                    <p class="metric-value">{{ "%.3f"|format(metadata.test_metrics.pr_auc) }}</p>
+                    <p class="metric-caption">
+                        Model PR-AUC on held-out test data
+                        (random baseline {{ "%.3f"|format(metadata.test_positive_rate) }})
+                    </p>
+                    {% else %}
+                    <p class="metric-value metric-pending">Model performance being evaluated</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <p class="metrics-note">
+            These are sample statistics from survey data, not population estimates.
+            The model is an educational tool and is not medically validated.
+        </p>
+    </div>
+</section>
+
+<section class="topics-section">
+    <div class="container">
+        <h2 class="section-title">Why Understanding Your Sleep Matters</h2>
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg">
+                <div class="topic-card">
+                    <span class="topic-icon"><i class="bi bi-moon" aria-hidden="true"></i></span>
+                    <h3>Sleep Duration</h3>
+                    <p>Explore how the number of hours you sleep relates to sleep health.</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg">
+                <div class="topic-card">
+                    <span class="topic-icon"><i class="bi bi-person-walking" aria-hidden="true"></i></span>
+                    <h3>Physical Activity</h3>
+                    <p>Understand how everyday movement relates to sleep patterns.</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg">
+                <div class="topic-card">
+                    <span class="topic-icon"><i class="bi bi-heart" aria-hidden="true"></i></span>
+                    <h3>Lifestyle Habits</h3>
+                    <p>Learn about the relationship between common habits and sleep health.</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg">
+                <div class="topic-card">
+                    <span class="topic-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                    <h3>Age and Sleep</h3>
+                    <p>Explore differences in reported sleep health across age groups.</p>
+                </div>
+            </div>
+            <div class="col-sm-12 col-lg">
+                <a href="{{ url_for('self_check') }}" class="topic-card topic-card-cta">
+                    <span class="topic-icon"><i class="bi bi-clipboard2-check" aria-hidden="true"></i></span>
+                    <h3>Take Your Self-Check</h3>
+                    <span class="cta-arrow"><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
