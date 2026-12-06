@@ -6,6 +6,8 @@ SleepWise is a Flask web application. A user answers 12 questions about themselv
 
 The site has four pages: **Home**, **Self-Check** (one person), **Bulk Prediction** (upload a CSV or Excel file and get predictions for many people at once) and **Examples** (one click fills the Self-Check form with a real test-set person, so you can see an example prediction).
 
+**Live demo:** [https://analytics-project-cnzt.onrender.com/](https://analytics-project-cnzt.onrender.com/) (hosted on Render; the first visit after a quiet period can take up to a minute while the server wakes up)
+
 > **Disclaimer:** This self-check is an educational machine learning tool. It does not diagnose sleep disorders or replace professional medical evaluation.
 
 > **Framework note:** The assignment prefers FastAPI or an instructor-approved alternative. This project uses **Flask**, so instructor approval may be required.
