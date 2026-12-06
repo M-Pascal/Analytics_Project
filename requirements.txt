@@ -1,5 +1,6 @@
 # Web application and model (scikit-learn must match the version used to save the model)
 flask==3.1.3
+gunicorn==23.0.0
 scikit-learn==1.9.1
 pandas==3.1.2
 numpy==2.5.5
