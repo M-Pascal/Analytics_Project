@@ -130,22 +130,16 @@ function showProbabilities(probabilities, prediction) {
     }
 }
 
-function showWarnings(warnings) {
-    const box = document.getElementById("resultWarnings");
-    box.innerHTML = "";
-    box.classList.toggle("d-none", warnings.length === 0);
-    if (warnings.length === 0) return;
-
-    const title = document.createElement("strong");
-    title.textContent = "Some answers are outside the range of the training data:";
-    const list = document.createElement("ul");
-    list.className = "mb-0 mt-1";
-    for (const warning of warnings) {
+function showTips(tips, warnings) {
+    const list = document.getElementById("tipsList");
+    list.innerHTML = "";
+    for (const tip of tips) {
         const item = document.createElement("li");
-        item.textContent = warning;
+        item.textContent = tip;
         list.appendChild(item);
     }
-    box.append(title, list);
+    document.getElementById("resultTips").classList.toggle("d-none", tips.length === 0);
+    document.getElementById("rangeNote").classList.toggle("d-none", warnings.length === 0);
 }
 
 function showResult(result) {
@@ -158,7 +152,7 @@ function showResult(result) {
     document.getElementById("resultLabel").textContent = result.prediction;
     document.getElementById("resultMessage").textContent = result.message;
     showProbabilities(result.probabilities || {}, result.prediction);
-    showWarnings(result.warnings || []);
+    showTips(result.recommendations || [], result.warnings || []);
 
     form.classList.add("d-none");
     resultSection.classList.remove("d-none");

@@ -127,6 +127,65 @@ CLASS_MESSAGES = {
 }
 
 
+def build_recommendations(record):
+    """Return simple lifestyle tips for values that look low or high.
+
+    The limits follow common adult health guidance (for example at least
+    7 hours of sleep, 30 active minutes a day and blood pressure below
+    120/80), not the ranges of the training data.
+    """
+    tips = []
+    sleep = record["Sleep Duration"]
+    if sleep < 7:
+        tips.append(f"You sleep about {sleep:g} hours. Adults need at least "
+                    "7 hours, so try a regular bedtime and a little more "
+                    "sleep each night.")
+    elif sleep > 9:
+        tips.append(f"You sleep about {sleep:g} hours, which is more than "
+                    "most adults need (7 to 9). If you still feel tired, "
+                    "mention it to a doctor.")
+
+    if record["Quality of Sleep"] <= 5:
+        tips.append("Your sleep quality is low. A dark, quiet bedroom, a "
+                    "fixed wake-up time and less screen time before bed can "
+                    "help.")
+    if record["Stress Level"] >= 7:
+        tips.append("Your stress level is high. Regular exercise, "
+                    "relaxation or breathing exercises and talking to "
+                    "someone you trust can help lower it.")
+    if record["Physical Activity Level"] < 30:
+        tips.append(f"You are active for about "
+                    f"{record['Physical Activity Level']} minutes a day. Try "
+                    "to reach at least 30 minutes of activity most days.")
+    if record["Daily Steps"] < 5000:
+        tips.append(f"You walk about {record['Daily Steps']} steps a day. "
+                    "Try to increase this step by step, for example with "
+                    "short walks during the day.")
+
+    heart_rate = record["Heart Rate"]
+    if heart_rate > 100:
+        tips.append(f"Your resting heart rate ({heart_rate} bpm) is high. "
+                    "A normal resting rate is 60 to 100 bpm, so consider "
+                    "checking it with a doctor.")
+
+    systolic = record["Systolic BP"]
+    diastolic = record["Diastolic BP"]
+    if systolic >= 120 or diastolic >= 80:
+        tips.append(f"Your blood pressure ({systolic}/{diastolic}) is higher "
+                    "than the normal level (below 120/80). Less salt, "
+                    "regular activity and a check-up with a doctor can "
+                    "help.")
+    elif systolic < 90 or diastolic < 60:
+        tips.append(f"Your blood pressure ({systolic}/{diastolic}) is low. "
+                    "If you often feel dizzy or tired, talk to a doctor.")
+
+    if record["BMI Category"] in {"Overweight", "Obese"}:
+        tips.append("Your BMI category is above the normal range. Balanced "
+                    "meals and regular activity can help you reach a "
+                    "healthier weight.")
+    return tips
+
+
 class PredictionService:
     """Validate answers, run the model and build a consistent response."""
 
@@ -157,6 +216,7 @@ class PredictionService:
             "message": CLASS_MESSAGES.get(
                 prediction,
                 "The model identified patterns associated with this class."),
+            "recommendations": build_recommendations(record),
             "warnings": warnings,
             "disclaimer": DISCLAIMER,
         }

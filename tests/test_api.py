@@ -98,3 +98,26 @@ def test_predict_rejects_broken_json(client):
 def test_predict_only_accepts_post(client):
     response = client.get("/predict")
     assert response.status_code == 405
+
+
+def test_predict_gives_recommendations_for_low_and_high_values(
+        client, valid_answers):
+    valid_answers.update({"sleep_duration": 4.1, "daily_steps": 2000,
+                          "physical_activity_level": 20,
+                          "systolic_bp": 110, "diastolic_bp": 98})
+    body = client.post("/predict", json=valid_answers).get_json()
+    tips = " ".join(body["recommendations"])
+    assert "4.1 hours" in tips
+    assert "2000 steps" in tips
+    assert "20 minutes" in tips
+    assert "110/98" in tips
+    assert len(body["warnings"]) > 0
+
+
+def test_healthy_values_give_no_recommendations(client, valid_answers):
+    valid_answers.update({"sleep_duration": 8, "quality_of_sleep": 8,
+                          "stress_level": 3, "physical_activity_level": 60,
+                          "daily_steps": 8000, "bmi_category": "Normal",
+                          "systolic_bp": 115, "diastolic_bp": 75})
+    body = client.post("/predict", json=valid_answers).get_json()
+    assert body["recommendations"] == []

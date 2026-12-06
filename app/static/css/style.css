@@ -594,6 +594,30 @@ h1, h2, h3 {
     background: #9db5e6;
 }
 
+.tips-box {
+    background: #eefaf3;
+    border: 1px solid #c9ecd7;
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.tips-title {
+    font-weight: 700;
+    color: #1d6b43;
+    margin-bottom: 0.5rem;
+}
+
+.tips-box li + li {
+    margin-top: 0.35rem;
+}
+
+.range-note {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-style: italic;
+}
+
 .result-explain {
     font-size: 0.9rem;
     color: var(--muted);

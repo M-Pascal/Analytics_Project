@@ -155,6 +155,8 @@ Text answers are matched without regard to letter case (`"male"` becomes `"Male"
 
 Values that are valid but outside the range seen in the training data (for example age 22, when training ages were 27 to 59) still get a prediction. They also get a warning in the `warnings` list, because the model has not learned from people like them.
 
+Every successful response also has a `recommendations` list: short lifestyle tips for values that look low or high by common adult health guidance (sleep under 7 or over 9 hours, sleep quality 5 or lower, stress 7 or higher, under 30 active minutes, under 5000 steps, resting heart rate over 100, blood pressure of 120/80 or higher or below 90/60, and an Overweight or Obese BMI category). They come from `build_recommendations()` in `src/pipeline.py` and are general advice, not medical advice. The website shows them under "What you can work on" and, instead of the full `warnings` list, a single short note that the result is less certain.
+
 ### `/predict/bulk`: bulk prediction from a file
 
 Send the file as `multipart/form-data` in a field named **`file`**.
@@ -216,6 +218,7 @@ curl -X POST http://127.0.0.1:5000/predict -H "Content-Type: application/json" \
   "prediction": "No Sleep Disorder",
   "probabilities": {"Insomnia": 0.0, "No Sleep Disorder": 0.992, "Sleep Apnea": 0.008},
   "message": "Based on your answers, the model predicts no sleep disorder.",
+  "recommendations": ["Your blood pressure (120/80) is higher than the normal level (below 120/80). Less salt, regular activity and a check-up with a doctor can help."],
   "warnings": [],
   "disclaimer": "This self-check is an educational machine learning tool. It does not diagnose sleep disorders or replace professional medical evaluation."
 }
@@ -233,6 +236,7 @@ curl -X POST http://127.0.0.1:5000/predict -H "Content-Type: application/json" \
   "prediction": "Insomnia",
   "probabilities": {"Insomnia": 0.7597, "No Sleep Disorder": 0.0895, "Sleep Apnea": 0.1508},
   "message": "Based on your answers, the model predicts insomnia. Consider talking to a health professional about your sleep.",
+  "recommendations": ["You sleep about 6.4 hours. Adults need at least 7 hours, so try a regular bedtime and a little more sleep each night.", "Your stress level is high. Regular exercise, relaxation or breathing exercises and talking to someone you trust can help lower it.", "Your blood pressure (135/90) is higher than the normal level (below 120/80). Less salt, regular activity and a check-up with a doctor can help.", "Your BMI category is above the normal range. Balanced meals and regular activity can help you reach a healthier weight."],
   "warnings": [],
   "disclaimer": "..."
 }
@@ -250,6 +254,7 @@ curl -X POST http://127.0.0.1:5000/predict -H "Content-Type: application/json" \
   "prediction": "Sleep Apnea",
   "probabilities": {"Insomnia": 0.0927, "No Sleep Disorder": 0.0117, "Sleep Apnea": 0.8956},
   "message": "Based on your answers, the model predicts sleep apnea. Consider talking to a health professional about your sleep.",
+  "recommendations": ["You sleep about 6.1 hours. Adults need at least 7 hours, so try a regular bedtime and a little more sleep each night.", "Your stress level is high. Regular exercise, relaxation or breathing exercises and talking to someone you trust can help lower it.", "Your blood pressure (140/95) is higher than the normal level (below 120/80). Less salt, regular activity and a check-up with a doctor can help.", "Your BMI category is above the normal range. Balanced meals and regular activity can help you reach a healthier weight."],
   "warnings": [],
   "disclaimer": "..."
 }
@@ -289,7 +294,7 @@ Invoke-RestMethod -Uri http://127.0.0.1:5000/predict -Method Post -ContentType "
 python -m pytest -v
 ```
 
-There are **49 tests** in six files. The files `test_pipeline.py`, `test_data_loader.py`, `test_validator.py`, `test_predictor.py` and `test_bulk_prediction.py` test our own classes and functions directly. API tests use Flask's test client.
+There are **51 tests** in six files. The files `test_pipeline.py`, `test_data_loader.py`, `test_validator.py`, `test_predictor.py` and `test_bulk_prediction.py` test our own classes and functions directly. API tests use Flask's test client.
 
 | File | What it tests |
 |---|---|
@@ -297,10 +302,10 @@ There are **49 tests** in six files. The files `test_pipeline.py`, `test_data_lo
 | `tests/test_data_loader.py` | Dataset loading (374 x 13), required-column check, missing file, empty file, summary |
 | `tests/test_validator.py` | Valid answers, case-insensitive choices, missing answers, invalid numbers and categories, blood pressure rule, out-of-training-range warnings, and that the validation rules match the dataset |
 | `tests/test_predictor.py` | Model loading and classes; predictions identical to the direct pipeline for all 90 test records; test accuracy and macro F1 equal the metadata; probabilities sum to 1; identical output after saving and reloading the model; missing model file; `PredictionService` responses |
-| `tests/test_api.py` | `/`, `/self-check`, `/examples` (6 example cards, each a valid test-set person, 2 per class), `/health` (loaded and missing model), `/predict` valid, invalid, non-JSON, broken JSON and wrong method |
+| `tests/test_api.py` | `/`, `/self-check`, `/examples` (6 example cards, each a valid test-set person, 2 per class), recommendations for low or high values and none for healthy values, `/health` (loaded and missing model), `/predict` valid, invalid, non-JSON, broken JSON and wrong method |
 | `tests/test_bulk_prediction.py` | Header name conversion; the template file; partly invalid files; the 374-row dataset gives the same predictions as the model; wrong file type, missing columns, broken Excel and too many rows; CSV and Excel uploads through `/predict/bulk`; CSV download that keeps the original values; missing file; the Bulk Prediction page |
 
-**Last run** (Python 3.13.15, with the package versions from `requirements.txt`): `49 passed`.
+**Last run** (Python 3.13.15, with the package versions from `requirements.txt`): `51 passed`.
 
 ## 9. Project Structure
 

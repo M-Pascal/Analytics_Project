@@ -156,7 +156,14 @@
             <div id="probabilityList"></div>
         </div>
 
-        <div id="resultWarnings" class="alert alert-warning text-start d-none" role="note"></div>
+        <div id="resultTips" class="tips-box text-start d-none" role="note">
+            <p class="tips-title"><i class="bi bi-lightbulb me-1" aria-hidden="true"></i>What you can work on</p>
+            <ul id="tipsList" class="mb-0"></ul>
+        </div>
+        <p id="rangeNote" class="range-note d-none">
+            Some of your values are outside the range the model was trained on, so this
+            result is less certain.
+        </p>
 
         <p class="result-explain">
             The probabilities show how strongly the model links your answers to each
