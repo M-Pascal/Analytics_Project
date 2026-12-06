@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}SleepWise | Examples{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <span class="hero-badge">
+            <i class="bi bi-lightning-charge" aria-hidden="true"></i>
+            Try an Example
+        </span>
+        <h1 class="page-title">See the Model on <span class="text-primary-blue">Real Examples</span></h1>
+        <p class="page-text">
+            Each card is a real person from the test set, which the model never saw during
+            training. Pick one to fill the form automatically, then press
+            <strong>See My Result</strong> to get the model's prediction.
+        </p>
+    </div>
+</section>
+
+<section class="pb-4">
+    <div class="container">
+        {% if examples %}
+        <div class="row g-4 justify-content-center">
+            {% for example in examples %}
+            {% set answers = example.answers %}
+            <div class="col-sm-6 col-lg-4">
+                <div class="example-card" id="exampleCard{{ loop.index0 }}">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <h2 class="example-title">Example {{ loop.index }}</h2>
+                        <span class="example-badge">Person {{ example.person_id }}</span>
+                    </div>
+                    <p class="example-person">{{ answers.gender }}, {{ answers.age }}, {{ answers.occupation }}</p>
+                    <ul class="example-facts">
+                        <li><span>Sleep</span><strong>{{ answers.sleep_duration }} h</strong></li>
+                        <li><span>Sleep quality</span><strong>{{ answers.quality_of_sleep }}/10</strong></li>
+                        <li><span>Stress</span><strong>{{ answers.stress_level }}/10</strong></li>
+                        <li><span>Activity</span><strong>{{ answers.physical_activity_level }} min</strong></li>
+                        <li><span>Steps</span><strong>{{ answers.daily_steps }}</strong></li>
+                        <li><span>BMI</span><strong>{{ answers.bmi_category }}</strong></li>
+                        <li><span>Heart rate</span><strong>{{ answers.heart_rate }} bpm</strong></li>
+                        <li><span>Blood pressure</span><strong>{{ answers.systolic_bp }}/{{ answers.diastolic_bp }}</strong></li>
+                    </ul>
+                    <button type="button" class="btn btn-outline-primary w-100 example-button"
+                            data-example-index="{{ loop.index0 }}">
+                        <i class="bi bi-magic me-2" aria-hidden="true"></i>Use This Example
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-warning text-center" role="alert">
+            The example records could not be loaded. Check that
+            data/processed/test_preprocessed.csv exists.
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="pb-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div id="exampleBanner" class="alert alert-info d-none" role="status"></div>
+                {% include "_self_check_form.html" %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<script id="exampleData" type="application/json">{{ examples | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/self_check.js') }}"></script>
+<script src="{{ url_for('static', filename='js/examples.js') }}"></script>
+{% endblock %}

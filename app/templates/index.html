@@ -97,6 +97,40 @@
     </div>
 </section>
 
+<section class="videos-section">
+    <div class="container">
+        <h2 class="section-title">Learn From Sleep Doctors</h2>
+        <p class="section-text">
+            Short videos from medical centres about healthy sleep, insomnia and sleep apnea,
+            the three patterns this self-check looks at.
+        </p>
+        <div class="row g-4">
+            {% for video in videos %}
+            <div class="col-md-6 col-lg-4">
+                <div class="video-card">
+                    <div class="ratio ratio-16x9 video-frame">
+                        <iframe src="https://www.youtube-nocookie.com/embed/{{ video.id }}"
+                                title="{{ video.title }}" loading="lazy"
+                                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen></iframe>
+                    </div>
+                    <div class="video-body">
+                        <span class="video-tag">{{ video.topic }}</span>
+                        <h3 class="video-title">{{ video.title }}</h3>
+                        <p class="video-source"><i class="bi bi-hospital me-1" aria-hidden="true"></i>{{ video.source }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="metrics-note">
+            Videos play from YouTube, so they need an internet connection. They are general
+            health education and do not replace advice from your own doctor.
+        </p>
+    </div>
+</section>
+
 <section class="topics-section">
     <div class="container">
         <h2 class="section-title">Why Understanding Your Sleep Matters</h2>
