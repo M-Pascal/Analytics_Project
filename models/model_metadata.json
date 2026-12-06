@@ -1,0 +1,29 @@
+{
+  "dataset": "Sleep_health_and_lifestyle_dataset.csv",
+  "selected_model": "Random Forest",
+  "target": "Sleep Disorder",
+  "classes": [
+    "Insomnia",
+    "No Sleep Disorder",
+    "Sleep Apnea"
+  ],
+  "feature_columns": [
+    "Gender",
+    "Age",
+    "Occupation",
+    "Sleep Duration",
+    "Quality of Sleep",
+    "Physical Activity Level",
+    "Stress Level",
+    "BMI Category",
+    "Heart Rate",
+    "Daily Steps",
+    "Systolic BP",
+    "Diastolic BP"
+  ],
+  "grouped_holdout": true,
+  "test_accuracy": 0.9333,
+  "test_macro_f1": 0.9031,
+  "test_weighted_f1": 0.9332,
+  "test_balanced_accuracy": 0.9017
+}
