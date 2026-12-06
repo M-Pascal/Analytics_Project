@@ -5,29 +5,28 @@
 {% block content %}
 <section class="hero">
     <div class="container">
-        <div class="row align-items-center g-5">
+        <div class="row align-items-center g-4 g-lg-5">
             <div class="col-lg-6">
                 <span class="hero-badge">
                     <i class="bi bi-moon-fill" aria-hidden="true"></i>
-                    Understand Your Sleep Health
+                    Sleep Health Self-Check
                 </span>
                 <h1 class="hero-title">
                     <span class="text-primary-blue">Better Sleep</span> Starts With
                     Understanding Your Lifestyle
                 </h1>
                 <p class="hero-text">
-                    Your everyday habits can influence your sleep health. Explore how
-                    sleep duration, age, physical activity, and lifestyle characteristics
-                    relate to sleep disorders, and take a simple self-check to learn more.
+                    Explore how everyday lifestyle habits relate to sleep health and use our
+                    self-check to understand patterns associated with common sleep disorders.
                 </p>
                 <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
                     <a href="{{ url_for('self_check') }}" class="btn btn-primary btn-lg btn-cta">
-                        Start Your Sleep Self-Check
+                        Start Your Self-Check
                         <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
                     </a>
                     <p class="hero-note mb-0">
-                        <i class="bi bi-check-circle-fill text-primary-blue me-1" aria-hidden="true"></i>
-                        No medical equipment required. Just a few everyday questions.
+                        <i class="bi bi-clock text-primary-blue me-1" aria-hidden="true"></i>
+                        About 2 minutes. Includes heart rate and blood pressure readings.
                     </p>
                 </div>
             </div>
@@ -36,7 +35,7 @@
                 <div class="hero-visual">
                     <div class="hero-image-wrap">
                         <img src="https://images.unsplash.com/photo-1520206183501-b80df61043c2?w=1000&q=80&auto=format&fit=crop"
-                             alt="A young woman sleeping peacefully on a soft blue pillow"
+                             alt="A woman sleeping peacefully on a soft blue pillow"
                              class="hero-image"
                              onerror="this.parentElement.classList.add('image-fallback'); this.remove();">
                         <i class="bi bi-moon-stars fallback-icon" aria-hidden="true"></i>
@@ -53,12 +52,12 @@
                     <div class="float-card float-card-bottom">
                         <span class="float-icon"><i class="bi bi-clipboard2-pulse-fill" aria-hidden="true"></i></span>
                         <div>
-                            <p class="float-title">Understand Your Sleep Patterns</p>
-                            <p class="float-text">Quick lifestyle assessment</p>
+                            <p class="float-title">Three Sleep Patterns</p>
+                            <p class="float-text">None, insomnia or sleep apnea</p>
                         </div>
                     </div>
 
-                    <a href="https://unsplash.com" class="photo-credit" target="_blank" rel="noopener">Photo: Unsplash</a>
+                    <a href="https://unsplash.com/license" class="photo-credit" target="_blank" rel="noopener">Photo: Unsplash</a>
                 </div>
             </div>
         </div>
@@ -70,29 +69,30 @@
         <div class="metrics-card">
             <div class="row text-center text-md-start g-4">
                 <div class="col-md-4 metric">
-                    <p class="metric-value">{{ metadata.positive_rate_percent }}%</p>
-                    <p class="metric-caption">Participants reporting a prior sleep disorder diagnosis in our NHANES study sample</p>
+                    <p class="metric-value">{{ dataset_rows if dataset_rows else "N/A" }}</p>
+                    <p class="metric-caption">Records in the Sleep Health and Lifestyle Dataset</p>
                 </div>
                 <div class="col-md-4 metric">
-                    <p class="metric-value">{{ metadata.dataset_rows // 1000 }}K+</p>
-                    <p class="metric-caption">Survey records analyzed (CDC NHANES, 2005-2014)</p>
-                </div>
-                <div class="col-md-4 metric">
-                    {% if metadata.test_metrics and metadata.test_metrics.pr_auc %}
-                    <p class="metric-value">{{ "%.3f"|format(metadata.test_metrics.pr_auc) }}</p>
-                    <p class="metric-caption">
-                        Model PR-AUC on held-out test data
-                        (random baseline {{ "%.3f"|format(metadata.test_positive_rate) }})
-                    </p>
+                    {% if metadata.test_accuracy %}
+                    <p class="metric-value">{{ "%.1f"|format(metadata.test_accuracy * 100) }}%</p>
                     {% else %}
-                    <p class="metric-value metric-pending">Model performance being evaluated</p>
+                    <p class="metric-value metric-pending">Not available</p>
                     {% endif %}
+                    <p class="metric-caption">Accuracy of the {{ metadata.selected_model or "final" }} model on held-out test records</p>
+                </div>
+                <div class="col-md-4 metric">
+                    {% if metadata.test_macro_f1 %}
+                    <p class="metric-value">{{ "%.1f"|format(metadata.test_macro_f1 * 100) }}%</p>
+                    {% else %}
+                    <p class="metric-value metric-pending">Not available</p>
+                    {% endif %}
+                    <p class="metric-caption">Macro F1-score, which weights all three classes equally</p>
                 </div>
             </div>
         </div>
         <p class="metrics-note">
-            These are sample statistics from survey data, not population estimates.
-            The model is an educational tool and is not medically validated.
+            These are project evaluation results on a small public dataset, not a guarantee
+            of clinical reliability.
         </p>
     </div>
 </section>
@@ -105,28 +105,28 @@
                 <div class="topic-card">
                     <span class="topic-icon"><i class="bi bi-moon" aria-hidden="true"></i></span>
                     <h3>Sleep Duration</h3>
-                    <p>Explore how the number of hours you sleep relates to sleep health.</p>
+                    <p>How many hours you sleep each night is one of the patterns the self-check looks at.</p>
                 </div>
             </div>
             <div class="col-sm-6 col-lg">
                 <div class="topic-card">
                     <span class="topic-icon"><i class="bi bi-person-walking" aria-hidden="true"></i></span>
                     <h3>Physical Activity</h3>
-                    <p>Understand how everyday movement relates to sleep patterns.</p>
+                    <p>Daily activity minutes and step counts are part of everyday lifestyle patterns.</p>
                 </div>
             </div>
             <div class="col-sm-6 col-lg">
                 <div class="topic-card">
-                    <span class="topic-icon"><i class="bi bi-heart" aria-hidden="true"></i></span>
-                    <h3>Lifestyle Habits</h3>
-                    <p>Learn about the relationship between common habits and sleep health.</p>
+                    <span class="topic-icon"><i class="bi bi-emoji-neutral" aria-hidden="true"></i></span>
+                    <h3>Stress and Sleep Quality</h3>
+                    <p>Stress levels and how well you feel you sleep are closely related in the data.</p>
                 </div>
             </div>
             <div class="col-sm-6 col-lg">
                 <div class="topic-card">
-                    <span class="topic-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
-                    <h3>Age and Sleep</h3>
-                    <p>Explore differences in reported sleep health across age groups.</p>
+                    <span class="topic-icon"><i class="bi bi-heart-pulse" aria-hidden="true"></i></span>
+                    <h3>Healthy Sleep Awareness</h3>
+                    <p>Knowing your patterns can help you have a better conversation with a health professional.</p>
                 </div>
             </div>
             <div class="col-sm-12 col-lg">

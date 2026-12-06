@@ -2,18 +2,38 @@
 
 {% block title %}SleepWise | Self-Check{% endblock %}
 
+{% macro number_field(name, label, help, step=1) %}
+<label for="{{ name }}" class="form-label">{{ label }}</label>
+<input type="number" class="form-control" id="{{ name }}" name="{{ name }}"
+       min="{{ limits[name][0] }}" max="{{ limits[name][1] }}" step="{{ step }}"
+       inputmode="decimal" required>
+<div class="form-text">{{ help }}</div>
+<div class="invalid-feedback" id="{{ name }}Error">Please enter a value from {{ limits[name][0] }} to {{ limits[name][1] }}{% if step == 1 %} (whole number){% endif %}.</div>
+{% endmacro %}
+
+{% macro scale_field(name, label, low_text, high_text) %}
+<label for="{{ name }}" class="form-label">{{ label }}</label>
+<select class="form-select" id="{{ name }}" name="{{ name }}" required>
+    <option value="" selected disabled>Choose 1 to 10...</option>
+    {% for value in range(1, 11) %}
+    <option value="{{ value }}">{{ value }}{% if value == 1 %} ({{ low_text }}){% elif value == 10 %} ({{ high_text }}){% endif %}</option>
+    {% endfor %}
+</select>
+<div class="invalid-feedback" id="{{ name }}Error">Please choose a value.</div>
+{% endmacro %}
+
 {% block content %}
 <section class="page-header">
     <div class="container text-center">
         <span class="hero-badge">
             <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>
-            Lifestyle Self-Check
+            Sleep Health Self-Check
         </span>
-        <h1 class="page-title">Check Your <span class="text-primary-blue">Sleep Health</span></h1>
+        <h1 class="page-title">Check Your <span class="text-primary-blue">Sleep Patterns</span></h1>
         <p class="page-text">
-            Answer a few questions about your daily habits to explore whether your lifestyle
-            characteristics are associated with a higher or lower likelihood of a previously
-            reported sleep disorder diagnosis.
+            Answer 12 questions about yourself, your sleep, your activity and a few health
+            measurements. The model compares your answers with people recorded as having
+            no sleep disorder, insomnia or sleep apnea.
         </p>
     </div>
 </section>
@@ -25,68 +45,90 @@
 
                 <form id="selfCheckForm" novalidate>
                     <div class="form-card">
-                        <h2 class="form-section-title"><i class="bi bi-person" aria-hidden="true"></i> Personal Information</h2>
+                        <h2 class="form-section-title"><i class="bi bi-person" aria-hidden="true"></i> About You</h2>
                         <div class="row g-3">
                             <div class="col-sm-6">
-                                <label for="age" class="form-label">Age (years)</label>
-                                <input type="number" class="form-control" id="age" name="age"
-                                       min="18" max="85" step="1" inputmode="numeric" required>
-                                <div class="invalid-feedback">Please enter an age between 18 and 85.</div>
+                                <span class="form-label d-block" id="genderLabel">Gender</span>
+                                <div class="choice-group" role="radiogroup" aria-labelledby="genderLabel">
+                                    <input type="radio" class="btn-check" name="gender" id="genderFemale" value="Female" required>
+                                    <label class="btn btn-choice" for="genderFemale">Female</label>
+                                    <input type="radio" class="btn-check" name="gender" id="genderMale" value="Male">
+                                    <label class="btn btn-choice" for="genderMale">Male</label>
+                                </div>
+                                <div class="invalid-feedback" id="genderError">Please choose an option.</div>
                             </div>
                             <div class="col-sm-6">
-                                <label for="sex" class="form-label">Sex</label>
-                                <select class="form-select" id="sex" name="sex" required>
-                                    <option value="" selected disabled>Choose...</option>
-                                    <option value="Female">Female</option>
-                                    <option value="Male">Male</option>
+                                {{ number_field("age", "Age (years)", "Your age in whole years.") }}
+                            </div>
+                            <div class="col-12">
+                                <label for="occupation" class="form-label">Occupation</label>
+                                <select class="form-select" id="occupation" name="occupation" required>
+                                    <option value="" selected disabled>Choose your occupation...</option>
+                                    {% for occupation in occupations %}
+                                    <option value="{{ occupation }}">{{ occupation }}</option>
+                                    {% endfor %}
                                 </select>
-                                <div class="invalid-feedback">Please choose an option.</div>
+                                <div class="form-text">Only the occupations in the training data are available. Choose the closest one.</div>
+                                <div class="invalid-feedback" id="occupationError">Please choose an occupation.</div>
                             </div>
                         </div>
                     </div>
 
                     <div class="form-card">
-                        <h2 class="form-section-title"><i class="bi bi-moon" aria-hidden="true"></i> Sleep Habits</h2>
-                        <label for="sleep_hours" class="form-label">On workdays, how many hours do you usually sleep per night?</label>
-                        <input type="number" class="form-control" id="sleep_hours" name="sleep_hours"
-                               min="1" max="12" step="1" inputmode="numeric" required>
-                        <div class="form-text">Whole hours from 1 to 12 (enter 12 for 12 hours or more).</div>
-                        <div class="invalid-feedback">Please enter a whole number of hours between 1 and 12.</div>
+                        <h2 class="form-section-title"><i class="bi bi-moon" aria-hidden="true"></i> Sleep and Stress</h2>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                {{ number_field("sleep_duration", "How many hours do you usually sleep per night?", "For example 6.5 for six and a half hours.", 0.1) }}
+                            </div>
+                            <div class="col-sm-6">
+                                {{ scale_field("quality_of_sleep", "How would you rate your sleep quality?", "very poor", "excellent") }}
+                            </div>
+                            <div class="col-sm-6">
+                                {{ scale_field("stress_level", "How would you rate your stress level?", "very low", "very high") }}
+                            </div>
+                        </div>
                     </div>
 
                     <div class="form-card">
                         <h2 class="form-section-title"><i class="bi bi-person-walking" aria-hidden="true"></i> Physical Activity</h2>
                         <div class="row g-3">
-                            <div class="col-12">
-                                <label for="vigorous_work" class="form-label">Does your work involve vigorous activity (e.g. heavy lifting, digging) for at least 10 minutes at a time?</label>
-                                <select class="form-select yes-no" id="vigorous_work" name="vigorous_work" required></select>
-                                <div class="invalid-feedback">Please choose an option.</div>
+                            <div class="col-sm-6">
+                                {{ number_field("physical_activity_level", "Physical activity (minutes per day)", "Minutes of exercise or active movement on a typical day.") }}
                             </div>
-                            <div class="col-12">
-                                <label for="vigorous_recreation" class="form-label">Do you do vigorous sports or fitness activities (e.g. running, basketball) for at least 10 minutes at a time?</label>
-                                <select class="form-select yes-no" id="vigorous_recreation" name="vigorous_recreation" required></select>
-                                <div class="invalid-feedback">Please choose an option.</div>
-                            </div>
-                            <div class="col-12">
-                                <label for="moderate_recreation" class="form-label">Do you do moderate sports or fitness activities (e.g. brisk walking, cycling) for at least 10 minutes at a time?</label>
-                                <select class="form-select yes-no" id="moderate_recreation" name="moderate_recreation" required></select>
-                                <div class="invalid-feedback">Please choose an option.</div>
+                            <div class="col-sm-6">
+                                {{ number_field("daily_steps", "Daily steps", "Average steps per day, for example from a phone or watch.") }}
                             </div>
                         </div>
                     </div>
 
                     <div class="form-card">
-                        <h2 class="form-section-title"><i class="bi bi-heart" aria-hidden="true"></i> Lifestyle Habits</h2>
+                        <h2 class="form-section-title"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Health Measurements</h2>
+                        <div class="alert alert-info measurement-note" role="note">
+                            <i class="bi bi-info-circle-fill me-1" aria-hidden="true"></i>
+                            The model was trained with heart rate and blood pressure, so these
+                            questions need real measurements, for example from a home
+                            blood-pressure monitor, a fitness watch or a recent check-up.
+                        </div>
                         <div class="row g-3">
                             <div class="col-12">
-                                <label for="smoked_100_cigarettes" class="form-label">Have you smoked at least 100 cigarettes in your entire life?</label>
-                                <select class="form-select yes-no" id="smoked_100_cigarettes" name="smoked_100_cigarettes" required></select>
-                                <div class="invalid-feedback">Please choose an option.</div>
+                                <label for="bmi_category" class="form-label">BMI category</label>
+                                <select class="form-select" id="bmi_category" name="bmi_category" required>
+                                    <option value="" selected disabled>Choose your BMI category...</option>
+                                    <option value="Normal">Normal (BMI 18.5 to 24.9)</option>
+                                    <option value="Overweight">Overweight (BMI 25 to 29.9)</option>
+                                    <option value="Obese">Obese (BMI 30 or more)</option>
+                                </select>
+                                <div class="form-text">BMI = weight in kg divided by height in metres squared.</div>
+                                <div class="invalid-feedback" id="bmi_categoryError">Please choose a BMI category.</div>
                             </div>
-                            <div class="col-12">
-                                <label for="alcohol_12_drinks" class="form-label">Have you had at least 12 alcoholic drinks in any one year?</label>
-                                <select class="form-select yes-no" id="alcohol_12_drinks" name="alcohol_12_drinks" required></select>
-                                <div class="invalid-feedback">Please choose an option.</div>
+                            <div class="col-sm-4">
+                                {{ number_field("heart_rate", "Resting heart rate (bpm)", "Beats per minute at rest.") }}
+                            </div>
+                            <div class="col-sm-4">
+                                {{ number_field("systolic_bp", "Systolic blood pressure", "The top number, in mmHg.") }}
+                            </div>
+                            <div class="col-sm-4">
+                                {{ number_field("diastolic_bp", "Diastolic blood pressure", "The bottom number, in mmHg.") }}
                             </div>
                         </div>
                     </div>
@@ -95,7 +137,7 @@
 
                     <button type="submit" id="submitButton" class="btn btn-primary btn-lg btn-cta w-100">
                         <span class="spinner-border spinner-border-sm me-2 d-none" id="submitSpinner" aria-hidden="true"></span>
-                        <span id="submitText">Analyze My Sleep Health</span>
+                        <span id="submitText">See My Result</span>
                     </button>
                     <p class="privacy-note">
                         <i class="bi bi-shield-lock" aria-hidden="true"></i>
@@ -105,43 +147,34 @@
 
                 <div id="resultSection" class="d-none" aria-live="polite">
                     <div class="result-card">
-                        <span id="resultIcon" class="result-icon"></span>
+                        <span id="resultIcon" class="result-icon"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i></span>
                         <p class="result-kicker">Your self-check result</p>
                         <h2 id="resultLabel" class="result-label"></h2>
                         <p id="resultMessage" class="result-message"></p>
 
                         <div class="probability-block">
-                            <div class="d-flex justify-content-between">
-                                <span>Estimated probability</span>
-                                <strong id="probabilityText"></strong>
-                            </div>
-                            <div class="progress probability-bar" role="progressbar"
-                                 aria-label="Estimated probability" aria-valuemin="0" aria-valuemax="100"
-                                 id="probabilityBar">
-                                <div class="progress-bar" id="probabilityFill"></div>
-                                <span class="threshold-marker" id="thresholdMarker"></span>
-                            </div>
-                            <p class="probability-note" id="thresholdNote"></p>
+                            <p class="probability-title">Model probability for each class</p>
+                            <div id="probabilityList"></div>
                         </div>
 
+                        <div id="resultWarnings" class="alert alert-warning text-start d-none" role="note"></div>
+
                         <p class="result-explain">
-                            The model estimates how similar your answers are to survey respondents
-                            who reported a sleep disorder diagnosis. This percentage is not a
-                            clinically validated personal risk.
+                            The probabilities show how strongly the model links your answers to each
+                            class in the training data. They are not a personal medical risk.
                         </p>
 
-                        <div class="alert alert-warning disclaimer" role="note">
+                        <div class="alert alert-secondary disclaimer" role="note">
                             <i class="bi bi-info-circle-fill me-1" aria-hidden="true"></i>
-                            This self-check is an educational tool based on historical survey data.
-                            It cannot diagnose a sleep disorder or replace professional medical advice.
+                            {{ disclaimer }}
                         </div>
 
                         <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
                             <button type="button" id="restartButton" class="btn btn-primary btn-lg btn-cta">
-                                <i class="bi bi-arrow-repeat me-2" aria-hidden="true"></i>Take Another Self-Check
+                                <i class="bi bi-arrow-repeat me-2" aria-hidden="true"></i>Take Another Assessment
                             </button>
                             <a href="{{ url_for('home') }}" class="btn btn-outline-primary btn-lg btn-outline-cta">
-                                <i class="bi bi-house me-2" aria-hidden="true"></i>Back to Home
+                                <i class="bi bi-house me-2" aria-hidden="true"></i>Return Home
                             </a>
                         </div>
                     </div>
