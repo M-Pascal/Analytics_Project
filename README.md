@@ -4,6 +4,8 @@ Final project for **04-638 Programming for Data Analytics**, Carnegie Mellon Uni
 
 SleepWise is a Flask web application. A user answers 12 questions about themselves, their sleep, their activity and a few health measurements, and a saved **Random Forest** model compares the answers with people in the training data who were recorded as having **No Sleep Disorder**, **Insomnia** or **Sleep Apnea**.
 
+The site has four pages: **Home**, **Self-Check** (one person), **Bulk Prediction** (upload a CSV or Excel file and get predictions for many people at once) and **Examples** (one click fills the Self-Check form with a real test-set person, so you can see an example prediction).
+
 > **Disclaimer:** This self-check is an educational machine learning tool. It does not diagnose sleep disorders or replace professional medical evaluation.
 
 > **Framework note:** The assignment prefers FastAPI or an instructor-approved alternative. This project uses **Flask**, so instructor approval may be required.
@@ -36,12 +38,13 @@ The dataset is small and partly synthetic in style: many people share identical 
 | pandas | 3.1.2 | Building the model input table |
 | numpy | 2.5.5 | Required by pandas and scikit-learn |
 | joblib | 1.6.0 | Loading the saved model |
+| openpyxl | 3.1.5 | Reading Excel (.xlsx) files in Bulk Prediction |
 | pytest | 9.2.0 | Automated tests |
 | matplotlib, seaborn, ipykernel | 3.11.2, 0.13.2, 7.4.0 | Training notebook only |
 
-**Model compatibility:** `models/best_sleep_disorder_model.joblib` was saved with **scikit-learn 1.9.1**. Use exactly this version, because joblib model files are not guaranteed to load in other scikit-learn versions.
+**Model compatibility:** `models/final_model.pkl` was saved (with joblib) using **scikit-learn 1.9.1**. Use exactly this version, because saved model files are not guaranteed to load in other scikit-learn versions.
 
-The frontend uses Bootstrap 5 and Bootstrap Icons. Both are stored locally in `static/vendor/`, so the site works without a CDN. Only the Google Font and the hero photo (from Unsplash) are loaded from the internet. If they cannot load, the page falls back to a system font and a moon icon.
+The frontend uses Bootstrap 5 and Bootstrap Icons. Both are stored locally in `app/static/vendor/`, so the site works without a CDN. Only the Google Font, the hero photo (from Unsplash) and the homepage videos (from YouTube) are loaded from the internet. If they cannot load, the page falls back to a system font and a moon icon.
 
 ## 3. Installation
 
@@ -67,18 +70,53 @@ python run.py
 
 Open **http://127.0.0.1:5000** in a browser. Stop the server with `Ctrl+C`.
 
-Alternative: `flask --app app run`.
+Alternative: `flask --app app.main run`.
 
-The model is loaded **once**, when the app starts (`create_app()` in `app.py`). It is never retrained by the app.
+| Page | Address |
+|---|---|
+| Home | http://127.0.0.1:5000/ |
+| Self-Check | http://127.0.0.1:5000/self-check |
+| Bulk Prediction | http://127.0.0.1:5000/bulk-prediction |
+| Examples | http://127.0.0.1:5000/examples |
+
+**Only one server can use port 5000.** If the page says the model is unavailable, or `/health` shows `"model_loaded": false`, check that no other copy of the app is already running, and that the packages from `requirements.txt` are installed in the environment you started it from. To use another port: `flask --app app.main run --port 5001`.
+
+### Images and videos
+
+| Where | Media | Source |
+|---|---|---|
+| Home, "Learn From Sleep Doctors" | Tips for better sleep | [Mayo Clinic on YouTube](https://www.youtube.com/watch?v=fjVA_mmFmxU) |
+| Home, "Learn From Sleep Doctors" | Treatment options for insomnia (Nancy Foldvary-Schaefer, DO) | [Cleveland Clinic on YouTube](https://www.youtube.com/watch?v=7zVCJhWuRPI) |
+| Home, "Learn From Sleep Doctors" | What happens to your body with obstructive sleep apnea? | [Mayo Clinic on YouTube](https://www.youtube.com/watch?v=kkfYLUR6lKc) |
+| Self-Check and Examples, Health Measurements | `app/static/images/doctor_blood_pressure.jpg` | [Vitaly Gariev, Unsplash](https://unsplash.com/photos/NDOYHZ_98Rw) |
+| Self-Check and Examples, Health Measurements | `app/static/images/smartwatch_heart_rate.jpg` | [Nik, Unsplash](https://unsplash.com/photos/BR8MqYyOPiU) |
+
+The two photos are free under the [Unsplash License](https://unsplash.com/license) and are stored locally. The videos are embedded with YouTube's privacy-enhanced player (`youtube-nocookie.com`), and the list is `HOME_VIDEOS` in `app/main.py`.
 
 ## 5. Reproduce Model Training
 
-The model was trained in `notebooks/Sleep_Health_Lifestyle_Training.ipynb`. Run the notebook from top to bottom with Jupyter or VS Code, from the `notebooks/` folder. It reads `data/raw/` and writes:
+The training code lives in `src/` and runs from the project folder with one command:
+
+```bash
+python -m src.pipeline
+```
+
+`src/pipeline.py` runs every step in order:
+
+1. Load the raw data (`src/data_loader.py`).
+2. Clean it and make the grouped 80/20 split (`src/preprocessing.py`).
+3. Compare the seven candidate models with grouped 4-fold cross-validation (`src/models.py`, `src/evaluation.py`).
+4. Refit the best model on all training data and evaluate it once on the test set.
+5. Save the files.
+
+It writes:
 
 - `data/processed/train_preprocessed.csv` (284 records) and `data/processed/test_preprocessed.csv` (90 records)
-- `models/best_sleep_disorder_model.joblib` and `models/model_metadata.json`
+- `models/final_model.pkl` and `models/model_metadata.json`
 
-**Warning:** running the notebook overwrites the saved model files.
+**Warning:** this overwrites the saved model files. To try it without touching them, run `python -m src.pipeline --processed-dir tmp/processed --model-dir tmp/models`.
+
+`notebooks/exploratory_analysis.ipynb` contains the same steps together with the exploratory charts (distributions, class balance, age groups, correlations, model comparison, confusion matrix and feature importance).
 
 ## 6. API Endpoints
 
@@ -86,8 +124,11 @@ The model was trained in `notebooks/Sleep_Health_Lifestyle_Training.ipynb`. Run 
 |---|---|---|---|
 | `/` | GET | Homepage | 200 HTML |
 | `/self-check` | GET | Self-Check questionnaire | 200 HTML |
+| `/bulk-prediction` | GET | Bulk Prediction upload page | 200 HTML |
+| `/examples` | GET | Example people that auto-fill the Self-Check form | 200 HTML |
 | `/health` | GET | Application and model status | 200 healthy, 503 if the model did not load |
-| `/predict` | POST | Validate answers and return a prediction | 200 prediction, 400 invalid request, 500 unexpected error, 503 model unavailable |
+| `/predict` | POST | Validate answers and return a prediction for one person | 200 prediction, 400 invalid request, 500 unexpected error, 503 model unavailable |
+| `/predict/bulk` | POST | Upload a CSV or Excel file and get a prediction for every valid row | 200 results, 400 file problem, 413 file over 5 MB, 500 unexpected error, 503 model unavailable |
 
 Error responses never include stack traces or file paths. Unknown URLs return 404 and wrong methods (for example `GET /predict`) return 405, both as JSON.
 
@@ -114,6 +155,41 @@ Text answers are matched without regard to letter case (`"male"` becomes `"Male"
 
 Values that are valid but outside the range seen in the training data (for example age 22, when training ages were 27 to 59) still get a prediction. They also get a warning in the `warnings` list, because the model has not learned from people like them.
 
+### `/predict/bulk`: bulk prediction from a file
+
+Send the file as `multipart/form-data` in a field named **`file`**.
+
+- **File types:** `.csv` or `.xlsx`, up to **1000 rows** and **5 MB**.
+- **Columns:** the first row must contain the 12 column headers, in any order. Headers can use the dataset names (`Sleep Duration`, `Systolic BP`) or the API names (`sleep_duration`, `systolic_bp`). Extra columns, such as `Person ID`, are ignored for prediction and kept in the downloaded file.
+- **Blood pressure:** a single `Blood Pressure` column like `126/83` is split automatically, so the original dataset file can be uploaded unchanged.
+- **Template:** a ready-made file with three example people is at `app/static/files/sleepwise_bulk_template.csv`. The Bulk Prediction page has a **Download CSV Template** button.
+- **Row checks:** every row is validated with the same rules as `/predict`. Invalid rows are reported with their spreadsheet row number and the reason, while valid rows are still predicted. A missing column, a wrong file type or too many rows rejects the whole file with HTTP 400.
+- **Output format:** `?format=json` (the default) returns a summary plus one result per row. `?format=csv` returns the uploaded table with `Predicted Sleep Disorder`, one `Probability ...` column per class, and a `Notes` column added.
+
+```bash
+curl -X POST "http://127.0.0.1:5000/predict/bulk" -F "file=@app/static/files/sleepwise_bulk_template.csv"
+curl -X POST "http://127.0.0.1:5000/predict/bulk?format=csv" -F "file=@data/raw/Sleep_health_and_lifestyle_dataset.csv" -o predictions.csv
+```
+
+Shortened JSON response for a file with one invalid row:
+
+```json
+{
+  "summary": {"total_rows": 3, "predicted": 2, "invalid": 1,
+              "class_counts": {"Insomnia": 0, "No Sleep Disorder": 2, "Sleep Apnea": 0}},
+  "results": [
+    {"row": 2, "status": "predicted", "prediction": "No Sleep Disorder",
+     "probabilities": {"Insomnia": 0.0, "No Sleep Disorder": 0.992, "Sleep Apnea": 0.008}, "warnings": []},
+    {"row": 3, "status": "invalid", "errors": {"age": "Age must be a number."}},
+    {"row": 4, "status": "predicted", "prediction": "No Sleep Disorder", "probabilities": {"...": 0},
+     "warnings": ["Age (22) is outside the range seen in the training data (27-59), so this prediction is less reliable."]}
+  ],
+  "disclaimer": "..."
+}
+```
+
+Uploading the original 374-row dataset gives exactly the same predictions as calling the saved model directly, and an automated test checks this.
+
 ## 7. Example Requests
 
 These responses were produced by the running application (`python run.py`) with `curl` from Git Bash.
@@ -139,7 +215,7 @@ curl -X POST http://127.0.0.1:5000/predict -H "Content-Type: application/json" \
 {
   "prediction": "No Sleep Disorder",
   "probabilities": {"Insomnia": 0.0, "No Sleep Disorder": 0.992, "Sleep Apnea": 0.008},
-  "message": "Your answers are most similar to people in the dataset who had no sleep disorder recorded.",
+  "message": "Based on your answers, the model predicts no sleep disorder.",
   "warnings": [],
   "disclaimer": "This self-check is an educational machine learning tool. It does not diagnose sleep disorders or replace professional medical evaluation."
 }
@@ -156,7 +232,7 @@ curl -X POST http://127.0.0.1:5000/predict -H "Content-Type: application/json" \
 {
   "prediction": "Insomnia",
   "probabilities": {"Insomnia": 0.7597, "No Sleep Disorder": 0.0895, "Sleep Apnea": 0.1508},
-  "message": "Your answers are most similar to people in the dataset who were recorded with insomnia.",
+  "message": "Based on your answers, the model predicts insomnia. Consider talking to a health professional about your sleep.",
   "warnings": [],
   "disclaimer": "..."
 }
@@ -173,7 +249,7 @@ curl -X POST http://127.0.0.1:5000/predict -H "Content-Type: application/json" \
 {
   "prediction": "Sleep Apnea",
   "probabilities": {"Insomnia": 0.0927, "No Sleep Disorder": 0.0117, "Sleep Apnea": 0.8956},
-  "message": "Your answers are most similar to people in the dataset who were recorded with sleep apnea.",
+  "message": "Based on your answers, the model predicts sleep apnea. Consider talking to a health professional about your sleep.",
   "warnings": [],
   "disclaimer": "..."
 }
@@ -213,46 +289,55 @@ Invoke-RestMethod -Uri http://127.0.0.1:5000/predict -Method Post -ContentType "
 python -m pytest -v
 ```
 
-There are **29 tests** in four files. Test files that check our own classes directly are `test_data_loader.py`, `test_validator.py` and `test_predictor.py`. API tests use Flask's test client.
+There are **49 tests** in six files. The files `test_pipeline.py`, `test_data_loader.py`, `test_validator.py`, `test_predictor.py` and `test_bulk_prediction.py` test our own classes and functions directly. API tests use Flask's test client.
 
 | File | What it tests |
 |---|---|
+| `tests/test_pipeline.py` | Cleaning (target filled, blood pressure split); feature order; grouped split (284/90, no shared answer patterns, same rows as the saved files); preprocessor output; the 7 candidate models and test evaluation; a full `run_training_pipeline()` run in a temporary folder that reproduces `model_metadata.json` exactly |
 | `tests/test_data_loader.py` | Dataset loading (374 x 13), required-column check, missing file, empty file, summary |
 | `tests/test_validator.py` | Valid answers, case-insensitive choices, missing answers, invalid numbers and categories, blood pressure rule, out-of-training-range warnings, and that the validation rules match the dataset |
 | `tests/test_predictor.py` | Model loading and classes; predictions identical to the direct pipeline for all 90 test records; test accuracy and macro F1 equal the metadata; probabilities sum to 1; identical output after saving and reloading the model; missing model file; `PredictionService` responses |
-| `tests/test_api.py` | `/`, `/self-check`, `/health` (loaded and missing model), `/predict` valid, invalid, non-JSON, broken JSON and wrong method |
+| `tests/test_api.py` | `/`, `/self-check`, `/examples` (6 example cards, each a valid test-set person, 2 per class), `/health` (loaded and missing model), `/predict` valid, invalid, non-JSON, broken JSON and wrong method |
+| `tests/test_bulk_prediction.py` | Header name conversion; the template file; partly invalid files; the 374-row dataset gives the same predictions as the model; wrong file type, missing columns, broken Excel and too many rows; CSV and Excel uploads through `/predict/bulk`; CSV download that keeps the original values; missing file; the Bulk Prediction page |
 
-**Last run** (Python 3.13.15, fresh virtual environment created from `requirements.txt`): `29 passed`.
+**Last run** (Python 3.13.15, with the package versions from `requirements.txt`): `49 passed`.
 
 ## 9. Project Structure
 
 ```text
 Analytics_Project/
-├── app.py                     Flask app: routes, start-up, error handlers
-├── run.py                     Starts the development server
-├── requirements.txt
-├── pytest.ini
-├── README.md
 ├── data/
 │   ├── raw/                   Sleep_health_and_lifestyle_dataset.csv
 │   └── processed/             train_preprocessed.csv, test_preprocessed.csv
 ├── notebooks/
-│   └── Sleep_Health_Lifestyle_Training.ipynb
-├── models/
-│   ├── best_sleep_disorder_model.joblib
-│   └── model_metadata.json
+│   └── exploratory_analysis.ipynb   EDA, model comparison and evaluation charts
 ├── src/
 │   ├── __init__.py
-│   ├── data_loader.py         DataLoader
+│   ├── data_loader.py         DataLoader: read and check CSV files
 │   ├── validator.py           InputValidator and the validation rules
-│   ├── predictor.py           SleepPredictor
-│   └── prediction_service.py  PredictionService
-├── templates/                 base.html, index.html, self_check.html
-├── static/
-│   ├── css/style.css
-│   ├── js/self_check.js       Form checks and fetch() call to /predict
-│   └── vendor/                Bootstrap 5 and Bootstrap Icons
-└── tests/                     conftest.py and the four test files
+│   ├── preprocessing.py       Cleaning, grouped train/test split, preprocessor
+│   ├── models.py              Candidate classifiers and SleepPredictor
+│   ├── evaluation.py          Grouped cross-validation and test metrics
+│   └── pipeline.py            Training pipeline (python -m src.pipeline),
+│                              PredictionService and BulkPredictionService
+├── models/
+│   ├── final_model.pkl        Saved preprocessing + Random Forest pipeline
+│   └── model_metadata.json    Features, classes and test metrics
+├── app/
+│   ├── main.py                Flask app: pages and the prediction API
+│   ├── templates/             base, index, self_check, bulk_prediction, examples,
+│   │                          _self_check_form (shared form)
+│   └── static/                css/, js/ (self_check, bulk_prediction, examples),
+│                              files/ (CSV template), images/, vendor/ (Bootstrap)
+├── tests/
+│   ├── test_pipeline.py       Training code tests
+│   ├── conftest.py            Shared test fixtures
+│   └── test_api.py, test_bulk_prediction.py, test_data_loader.py,
+│       test_predictor.py, test_validator.py
+├── requirements.txt
+├── README.md
+├── run.py                     Starts the web app: python run.py
+└── pytest.ini                 Tells pytest where the project code is
 ```
 
 ## 10. Object-Oriented Design
@@ -282,6 +367,7 @@ classDiagram
         +is_loaded bool
         +classes list
         +predict(record) tuple
+        +predict_records(records) list
         +predict_many(data) list
     }
     class PredictionService {
@@ -289,11 +375,24 @@ classDiagram
         +predictor
         +predict(data) tuple
     }
+    class BulkPredictionService {
+        +validator
+        +predictor
+        +max_rows
+        +read_file(filename, bytes) DataFrame
+        +prepare_columns(table) DataFrame
+        +predict_file(filename, bytes) tuple
+        +results_to_csv(table, results) str
+    }
     PredictionService o-- InputValidator : uses
     PredictionService o-- SleepPredictor : uses
+    BulkPredictionService o-- InputValidator : uses
+    BulkPredictionService o-- SleepPredictor : uses
 ```
 
-Request flow: browser form → `self_check.js` (`fetch`) → `POST /predict` in `app.py` → `PredictionService.predict()` → `InputValidator.validate()` → `SleepPredictor.predict()` → saved scikit-learn pipeline → JSON response → result card.
+Request flow (one person): browser form → `self_check.js` (`fetch`) → `POST /predict` in `app/main.py` → `PredictionService.predict()` → `InputValidator.validate()` → `SleepPredictor.predict()` → saved scikit-learn pipeline → JSON response → result card.
+
+Request flow (bulk): file upload → `bulk_prediction.js` (`fetch` with `FormData`) → `POST /predict/bulk` → `BulkPredictionService.predict_file()` → `read_file()` and `prepare_columns()` → `InputValidator.validate()` for each row → `SleepPredictor.predict_records()` (all valid rows in one model call) → JSON summary and table, or a CSV download.
 
 | Class | Responsibility | Constructor and attributes |
 |---|---|---|
@@ -301,9 +400,10 @@ Request flow: browser form → `self_check.js` (`fetch`) → `POST /predict` in 
 | `InputValidator` | Check every answer (required, type, range, allowed choice), convert friendly field names to model columns, warn about values outside the training data | `numeric_limits`, `training_ranges`, `category_choices` |
 | `SleepPredictor` | Load the model once, check its expected features, build the one-row DataFrame and return the class and probabilities | `model_path`, `load_error`, private `_model` |
 | `PredictionService` | Coordinate validation and prediction, choose the HTTP status and build a consistent response | `validator`, `predictor` |
+| `BulkPredictionService` | Read an uploaded CSV/Excel file, match its headers to the model fields, validate each row, predict the valid rows together and build the summary and the downloadable CSV | `validator`, `predictor`, `max_rows` |
 
 - **Encapsulation:** the model is stored in the private attribute `_model`. Other code can only use it through `predict()`, `predict_many()` and the read-only properties `is_loaded` and `classes`. The validator's helper methods (`_check_number`, `_check_choice`, `_check_training_range`) are internal.
-- **Composition:** `PredictionService` receives an `InputValidator` and a `SleepPredictor` in its constructor and delegates to them. It does not inherit from them, and no inheritance is used anywhere.
+- **Composition:** `PredictionService` and `BulkPredictionService` each receive an `InputValidator` and a `SleepPredictor` in their constructors and delegate to them. In `app/main.py` both services share the same two objects, so a single-person request and a file upload use exactly the same validation rules and the same loaded model. No inheritance is used anywhere.
 - **Why this helps maintenance:**
   - Each class has one job. Changing a validation rule touches only `validator.py`.
   - Swapping in a retrained model needs no changes to the routes.
@@ -315,10 +415,10 @@ Request flow: browser form → `self_check.js` (`fetch`) → `POST /predict` in 
 |---|---|
 | Variables and expressions | Range checks such as `number < minimum or number > maximum` in `validator.py` |
 | Conditionals | Validation rules, the blood-pressure rule, choosing the HTTP status in `PredictionService` |
-| Loops | Looping over every field in `InputValidator.validate()`, building the probability dictionary in `SleepPredictor.predict()` |
-| Functions | `load_metadata()` and `count_dataset_rows()` in `app.py` |
+| Loops | Looping over every field in `InputValidator.validate()`, over every uploaded row in `BulkPredictionService._check_rows()`, and splitting `Blood Pressure` values in `prepare_columns()` |
+| Functions | `clean_data()`, `split_features_target()` and `build_preprocessor()` in `src/preprocessing.py`; `compare_models()` and `evaluate_on_test()` in `src/evaluation.py`; `run_training_pipeline()`, `to_field_name()` and `clean_cell()` in `src/pipeline.py`; `load_metadata()` in `app/main.py` |
 | Exception handling | `try/except` around reading the CSV, the metadata JSON and the model file, and around prediction |
-| File handling | `open()` + `json.load()` for `model_metadata.json`; `joblib.load()` for the model; `pd.read_csv()` in `DataLoader` |
+| File handling | `open()` + `json.load()` for `model_metadata.json`; `joblib.load()` for the model; `pd.read_csv()` in `DataLoader`; reading uploaded CSV/Excel files from memory and returning a CSV file in Bulk Prediction |
 
 Three data-structure choices:
 
@@ -357,7 +457,7 @@ The top five models are within 0.01 macro F1 of each other, which is well within
 | No Sleep Disorder | 0.94 | 0.96 | 0.95 | 50 |
 | Sleep Apnea | 0.83 | 0.83 | 0.83 | **6** |
 
-These values were re-checked against the saved model: `tests/test_predictor.py` reloads `best_sleep_disorder_model.joblib`, predicts the saved test file and confirms the accuracy and macro F1 match `model_metadata.json`.
+These values were re-checked against the saved model: `tests/test_predictor.py` reloads `models/final_model.pkl`, predicts the saved test file and confirms the accuracy and macro F1 match `model_metadata.json`. `tests/test_pipeline.py` re-runs the whole training pipeline and confirms it reproduces the same metadata.
 
 ## 13. Limitations and Ethical Considerations
 
@@ -372,7 +472,7 @@ These values were re-checked against the saved model: `tests/test_predictor.py` 
   - The labels come from the dataset, not from verified clinical diagnoses.
   - Probabilities show how similar the answers are to each group in the training data, not a person's medical risk.
   - The site gives no treatment advice and shows the disclaimer on every result.
-- **Privacy.** Answers are only used to compute the response; the app does not store them.
+- **Privacy.** Answers and uploaded files are only used to compute the response; the app does not store them.
 - **Possible bias.** Occupation and gender are inputs. If the dataset's groups are unevenly represented, predictions may differ unfairly between groups. A larger, more diverse and clinically labelled dataset would be needed for any real-world use.
 
 
