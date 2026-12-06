@@ -1,12 +1,13 @@
 # SleepWise: Sleep Disorder Prediction Using Lifestyle and Health Data
 
-Final project for **04-638 Programming for Data Analytics**, Carnegie Mellon University Africa.
+Course: **04-638 Programming for Data Analytics**,
+**Carnegie Mellon University Africa.**
+
+**Live demo:** [https://analytics-project-cnzt.onrender.com/](https://analytics-project-cnzt.onrender.com/)
 
 SleepWise is a Flask web application. A user answers 12 questions about themselves, their sleep, their activity and a few health measurements, and a saved **Random Forest** model compares the answers with people in the training data who were recorded as having **No Sleep Disorder**, **Insomnia** or **Sleep Apnea**.
 
 The site has four pages: **Home**, **Self-Check** (one person), **Bulk Prediction** (upload a CSV or Excel file and get predictions for many people at once) and **Examples** (one click fills the Self-Check form with a real test-set person, so you can see an example prediction).
-
-**Live demo:** [https://analytics-project-cnzt.onrender.com/](https://analytics-project-cnzt.onrender.com/) (hosted on Render; the first visit after a quiet period can take up to a minute while the server wakes up)
 
 > **Disclaimer:** This self-check is an educational machine learning tool. It does not diagnose sleep disorders or replace professional medical evaluation.
 
