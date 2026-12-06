@@ -607,6 +607,155 @@ h1, h2, h3 {
     margin-bottom: 1.8rem;
 }
 
+/* Bulk prediction page */
+.bulk-steps {
+    color: var(--muted);
+    padding-left: 1.2rem;
+    margin-bottom: 0.8rem;
+}
+
+.column-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+}
+
+.column-chip {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.btn-sm-cta {
+    padding: 0.6rem 1.4rem;
+}
+
+.drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 2.2rem 1rem;
+    border: 2px dashed #b9cbef;
+    border-radius: var(--radius-md);
+    background: var(--page-bg);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.drop-zone:hover,
+.drop-zone.is-dragging {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+}
+
+.drop-zone.has-file {
+    border-style: solid;
+    border-color: var(--primary);
+}
+
+#bulkFile:focus-visible + .drop-zone,
+.drop-zone:focus-within {
+    outline: 3px solid rgba(40, 100, 216, 0.45);
+    outline-offset: 2px;
+}
+
+.drop-icon {
+    font-size: 2.4rem;
+    color: var(--primary);
+}
+
+.drop-title {
+    font-weight: 700;
+    color: var(--navy);
+    word-break: break-all;
+}
+
+.drop-text {
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.bulk-result-card {
+    text-align: left;
+}
+
+.summary-card {
+    height: 100%;
+    background: var(--page-bg);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+}
+
+.summary-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 0;
+}
+
+.summary-label {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 0;
+}
+
+.summary-ok .summary-value {
+    color: #1e9e6a;
+}
+
+.summary-bad .summary-value {
+    color: #c0392b;
+}
+
+.summary-class .summary-value {
+    color: var(--primary);
+}
+
+.bulk-table-wrap {
+    max-height: 480px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.bulk-table thead th {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    font-size: 0.85rem;
+    color: var(--muted);
+    z-index: 1;
+}
+
+.bulk-table td {
+    font-size: 0.92rem;
+}
+
+.bulk-table td:last-child {
+    min-width: 260px;
+}
+
+/* Swagger page */
+.swagger-card {
+    padding: 0.5rem 1rem;
+}
+
+.footer-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.footer-link:hover {
+    text-decoration: underline;
+}
+
 /* Footer */
 .site-footer {
     background: #ffffff;

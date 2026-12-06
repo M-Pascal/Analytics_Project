@@ -37,6 +37,11 @@
                            {% if active == 'self-check' %}aria-current="page"{% endif %}
                            href="{{ url_for('self_check') }}">Self-Check</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active == 'bulk-prediction' %}active{% endif %}"
+                           {% if active == 'bulk-prediction' %}aria-current="page"{% endif %}
+                           href="{{ url_for('bulk_prediction') }}">Bulk Prediction</a>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -50,6 +55,7 @@
         <div class="container text-center">
             <p class="mb-1">SleepWise: 04-638 Programming for Data Analytics project, Carnegie Mellon University Africa.</p>
             <p class="mb-0">An educational tool based on the Sleep Health and Lifestyle Dataset. It does not diagnose sleep disorders or replace professional medical evaluation.</p>
+            <p class="mb-0 mt-1"><a href="{{ url_for('api_docs') }}" class="footer-link">API documentation (Swagger)</a></p>
         </div>
     </footer>
 

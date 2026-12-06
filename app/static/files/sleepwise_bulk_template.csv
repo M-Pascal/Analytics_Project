@@ -1,0 +1,4 @@
+Gender,Age,Occupation,Sleep Duration,Quality of Sleep,Physical Activity Level,Stress Level,BMI Category,Heart Rate,Daily Steps,Systolic BP,Diastolic BP
+Male,30,Doctor,7.9,7,75,6,Normal,70,8000,120,80
+Male,44,Salesperson,6.4,6,45,7,Overweight,72,6000,135,90
+Female,52,Nurse,6.1,6,90,8,Overweight,75,10000,140,95

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}SleepWise | Bulk Prediction{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <span class="hero-badge">
+            <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
+            Bulk Prediction
+        </span>
+        <h1 class="page-title">Predict for <span class="text-primary-blue">Many People</span> at Once</h1>
+        <p class="page-text">
+            Upload a CSV or Excel file with one person per row. SleepWise checks every row,
+            predicts the valid ones with the same model as the Self-Check and lets you
+            download the results.
+        </p>
+    </div>
+</section>
+
+<section class="pb-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+
+                <div class="form-card">
+                    <h2 class="form-section-title"><i class="bi bi-list-check" aria-hidden="true"></i> Prepare Your File</h2>
+                    <ul class="bulk-steps">
+                        <li>Use a <strong>.csv</strong> or <strong>.xlsx</strong> file with up to <strong>{{ max_rows }} rows</strong> (maximum 5 MB).</li>
+                        <li>The first row must contain these 12 column headers (any order, extra columns are kept but ignored):</li>
+                    </ul>
+                    <div class="column-chips">
+                        {% for column in columns %}
+                        <span class="column-chip">{{ column }}</span>
+                        {% endfor %}
+                    </div>
+                    <p class="form-text mb-3">
+                        A single <strong>Blood Pressure</strong> column such as <code>126/83</code> also works instead of
+                        Systolic BP and Diastolic BP, so the original dataset file can be uploaded as it is.
+                        Gender: Female or Male. BMI Category: Normal, Normal Weight, Overweight or Obese.
+                        Occupation: {{ occupations | join(", ") }}.
+                    </p>
+                    <a href="{{ url_for('static', filename='files/sleepwise_bulk_template.csv') }}"
+                       class="btn btn-outline-primary btn-outline-cta btn-sm-cta" download>
+                        <i class="bi bi-download me-2" aria-hidden="true"></i>Download CSV Template
+                    </a>
+                </div>
+
+                <form id="bulkForm" class="form-card" novalidate>
+                    <h2 class="form-section-title"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i> Upload Your File</h2>
+                    <label for="bulkFile" class="drop-zone" id="dropZone">
+                        <i class="bi bi-file-earmark-arrow-up drop-icon" aria-hidden="true"></i>
+                        <span class="drop-title" id="dropTitle">Choose a file or drag it here</span>
+                        <span class="drop-text">CSV or Excel (.xlsx), up to {{ max_rows }} rows</span>
+                    </label>
+                    <input type="file" id="bulkFile" name="file" class="visually-hidden"
+                           accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+
+                    <div id="bulkError" class="alert alert-danger d-none mt-3 mb-0" role="alert"></div>
+
+                    <button type="submit" id="bulkButton" class="btn btn-primary btn-lg btn-cta w-100 mt-3">
+                        <span class="spinner-border spinner-border-sm me-2 d-none" id="bulkSpinner" aria-hidden="true"></span>
+                        <span id="bulkButtonText">Predict All Rows</span>
+                    </button>
+                    <p class="privacy-note">
+                        <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                        The file is only used to compute the predictions and is not stored.
+                    </p>
+                </form>
+
+                <div id="bulkResults" class="d-none" aria-live="polite">
+                    <div class="result-card bulk-result-card">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                            <div class="text-start">
+                                <p class="result-kicker mb-1">Bulk prediction results</p>
+                                <h2 class="result-label mb-0" id="bulkFileName"></h2>
+                            </div>
+                            <button type="button" id="downloadButton" class="btn btn-primary btn-cta">
+                                <span class="spinner-border spinner-border-sm me-2 d-none" id="downloadSpinner" aria-hidden="true"></span>
+                                <i class="bi bi-download me-2" aria-hidden="true" id="downloadIcon"></i>Download Results (CSV)
+                            </button>
+                        </div>
+
+                        <div class="row g-3 mb-4" id="summaryCards"></div>
+
+                        <div class="table-responsive bulk-table-wrap">
+                            <table class="table table-hover align-middle bulk-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Row</th>
+                                        <th scope="col">Prediction</th>
+                                        <th scope="col">Probability</th>
+                                        <th scope="col">Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsBody"></tbody>
+                            </table>
+                        </div>
+                        <p class="probability-note text-start mt-2">
+                            Row numbers match the rows in your spreadsheet (row 1 is the header).
+                            Probability is the model's probability for the predicted class.
+                        </p>
+
+                        <div class="alert alert-secondary disclaimer mt-3" role="note">
+                            <i class="bi bi-info-circle-fill me-1" aria-hidden="true"></i>
+                            {{ disclaimer }}
+                        </div>
+
+                        <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                            <button type="button" id="newUploadButton" class="btn btn-primary btn-lg btn-cta">
+                                <i class="bi bi-arrow-repeat me-2" aria-hidden="true"></i>Upload Another File
+                            </button>
+                            <a href="{{ url_for('home') }}" class="btn btn-outline-primary btn-lg btn-outline-cta">
+                                <i class="bi bi-house me-2" aria-hidden="true"></i>Return Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/bulk_prediction.js') }}"></script>
+{% endblock %}
