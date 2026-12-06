@@ -42,6 +42,7 @@ The dataset is small and partly synthetic in style: many people share identical 
 | numpy | 2.5.5 | Required by pandas and scikit-learn |
 | joblib | 1.6.0 | Loading the saved model |
 | openpyxl | 3.1.5 | Reading Excel (.xlsx) files in Bulk Prediction |
+| gunicorn | 23.0.0 | Production web server (Docker and hosting) |
 | pytest | 9.2.0 | Automated tests |
 | matplotlib, seaborn, ipykernel | 3.11.2, 0.13.2, 7.4.0 | Training notebook only |
 
@@ -83,6 +84,33 @@ Alternative: `flask --app app.main run`.
 | Examples | http://127.0.0.1:5000/examples |
 
 **Only one server can use port 5000.** If the page says the model is unavailable, or `/health` shows `"model_loaded": false`, check that no other copy of the app is already running, and that the packages from `requirements.txt` are installed in the environment you started it from. To use another port: `flask --app app.main run --port 5001`.
+
+### Run with Docker
+
+The `Dockerfile` packages the Flask app, the saved model, the data files the app reads at start-up and all Python dependencies into one image. Inside the container the app is served by **Gunicorn** instead of Flask's development server. The image uses Python 3.13, the same version the model was saved with. `.dockerignore` keeps the virtual environment, notebooks and caches out of the image.
+
+Start Docker Desktop, then from the project folder:
+
+```bash
+# Build the image
+docker build -t sleepwise:latest .
+
+# Run it (one line, works in PowerShell and bash)
+docker run -d --name sleepwise-app -p 127.0.0.1:5000:5000 --restart unless-stopped sleepwise:latest
+```
+
+Open **http://localhost:5000**. If port 5000 is already in use, map another host port: `-p 127.0.0.1:5001:5000`, then open http://localhost:5001.
+
+| Command | Purpose |
+|---|---|
+| `docker ps` | Check that the container is running |
+| `docker logs sleepwise-app` | Show the Gunicorn and app logs |
+| `curl http://localhost:5000/health` | Check that the model loaded (`"model_loaded": true`) |
+| `docker run --rm sleepwise:latest python -m pytest -q` | Run the test suite inside the image |
+| `docker stop sleepwise-app` / `docker start sleepwise-app` | Stop / restart the app |
+| `docker rm -f sleepwise-app` | Remove the container |
+
+The container listens on the port in the `PORT` environment variable if one is set (as on hosting services such as Render), otherwise on 5000.
 
 ### Images and videos
 
@@ -343,6 +371,8 @@ Analytics_Project/
 │   └── test_api.py, test_bulk_prediction.py, test_data_loader.py,
 │       test_predictor.py, test_validator.py
 ├── requirements.txt
+├── Dockerfile                 Container image: Python 3.13 + Gunicorn
+├── .dockerignore              Files left out of the image
 ├── README.md
 ├── run.py                     Starts the web app: python run.py
 └── pytest.ini                 Tells pytest where the project code is

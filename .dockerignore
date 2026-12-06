@@ -1,0 +1,22 @@
+# Keep the image small: version control, virtual environments, caches
+.git
+.gitignore
+myenv
+.venv
+venv
+__pycache__
+*.pyc
+.ipynb_checkpoints
+.pytest_cache
+.env
+.env.*
+.vscode
+
+# Notebooks are for training only, not needed to serve predictions
+notebook
+notebooks
+
+# Not excluded on purpose:
+#   models/  the saved model the app loads
+#   data/    the app reads the raw dataset and test set at start-up
+#   tests/   so the test suite can be run inside the container
