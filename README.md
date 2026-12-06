@@ -513,6 +513,9 @@ These values were re-checked against the saved model: `tests/test_predictor.py` 
 - **Privacy.** Answers and uploaded files are only used to compute the response; the app does not store them.
 - **Possible bias.** Occupation and gender are inputs. If the dataset's groups are unevenly represented, predictions may differ unfairly between groups. A larger, more diverse and clinically labelled dataset would be needed for any real-world use.
 
+### **AI Disclosure**
+I used artificial intelligence tools to support background research, brainstorm the project idea, and
+review the grammar and clarity of project writing and documentation.
 
 ### **Done by:**
 . pmugisha
