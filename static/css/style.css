@@ -454,6 +454,37 @@ h1, h2, h3 {
     margin-top: 1rem;
 }
 
+.choice-group {
+    display: flex;
+    gap: 0.6rem;
+}
+
+.btn-choice {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    min-height: 48px;
+    font-weight: 600;
+    color: var(--navy);
+    background: #fff;
+}
+
+.btn-check:checked + .btn-choice {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.btn-check:focus-visible + .btn-choice {
+    outline: 3px solid rgba(40, 100, 216, 0.45);
+    outline-offset: 2px;
+}
+
+.measurement-note {
+    border-radius: 14px;
+    font-size: 0.9rem;
+}
+
 /* Result card */
 .result-card {
     background: var(--card-bg);
@@ -475,20 +506,29 @@ h1, h2, h3 {
     margin-bottom: 1rem;
 }
 
-.result-lower {
+.result-none {
     border-top-color: #1e9e6a;
 }
 
-.result-lower .result-icon {
+.result-none .result-icon {
     background: #e3f6ee;
     color: #1e9e6a;
 }
 
-.result-higher {
+.result-insomnia {
+    border-top-color: #6d5bd0;
+}
+
+.result-insomnia .result-icon {
+    background: #eeebfb;
+    color: #5a48c2;
+}
+
+.result-apnea {
     border-top-color: #e08a1e;
 }
 
-.result-higher .result-icon {
+.result-apnea .result-icon {
     background: #fdf1e1;
     color: #c8730f;
 }
@@ -526,8 +566,7 @@ h1, h2, h3 {
     position: relative;
     height: 14px;
     border-radius: 999px;
-    margin: 0.7rem 0;
-    overflow: visible;
+    margin: 0.4rem 0 0;
     background: #dfe7f6;
 }
 
@@ -537,19 +576,22 @@ h1, h2, h3 {
     transition: width 0.6s ease;
 }
 
-.threshold-marker {
-    position: absolute;
-    top: -5px;
-    width: 3px;
-    height: 24px;
-    background: var(--navy);
-    border-radius: 2px;
+.probability-title {
+    font-weight: 700;
+    margin-bottom: 0.8rem;
 }
 
-.probability-note {
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin: 0;
+.probability-row + .probability-row {
+    margin-top: 0.9rem;
+}
+
+.probability-row.is-predicted .probability-label {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.probability-row:not(.is-predicted) .progress-bar {
+    background: #9db5e6;
 }
 
 .result-explain {
