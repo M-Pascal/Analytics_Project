@@ -1,7 +1,0 @@
-component,file,url,documentation,rows,columns,release,downloaded_on
-Demographics,P_DEMO.xpt,https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_DEMO.xpt,https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_DEMO.htm,15560,29,NHANES 2017-March 2020 Pre-Pandemic,2026-12-06
-Sleep disorders questionnaire,P_SLQ.xpt,https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_SLQ.xpt,https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_SLQ.htm,10195,11,NHANES 2017-March 2020 Pre-Pandemic,2026-12-06
-Depression screener (PHQ-9),P_DPQ.xpt,https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_DPQ.xpt,https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_DPQ.htm,8965,11,NHANES 2017-March 2020 Pre-Pandemic,2026-12-06
-Physical activity questionnaire,P_PAQ.xpt,https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_PAQ.xpt,https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_PAQ.htm,9693,17,NHANES 2017-March 2020 Pre-Pandemic,2026-12-06
-Cigarette use questionnaire,P_SMQ.xpt,https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_SMQ.xpt,https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_SMQ.htm,11137,16,NHANES 2017-March 2020 Pre-Pandemic,2026-12-06
-Alcohol use questionnaire,P_ALQ.xpt,https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_ALQ.xpt,https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_ALQ.htm,8965,10,NHANES 2017-March 2020 Pre-Pandemic,2026-12-06
